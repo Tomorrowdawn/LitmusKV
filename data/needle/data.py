@@ -5,9 +5,10 @@ https://github.com/FranxYao/Long-Context-Data-Engineering
 
 import glob
 from rouge_score import rouge_scorer
+from pathlib import Path
 
 scorer = rouge_scorer.RougeScorer(['rouge1', 'rougeL'], use_stemmer=True)
-
+_path = Path(__file__).parent / "PaulGrahamEssays"
 
 class NeedleHaystackData:
 
@@ -15,7 +16,7 @@ class NeedleHaystackData:
         self,
         tokenizer,
         context_lengths=[8000],
-        haystack_dir="/home/janghyun/Codes/memory/data/needle/PaulGrahamEssays",
+        haystack_dir=_path,
         needle="\nThe best thing to do in San Francisco is eat a sandwich and sit in Dolores Park on a sunny day.\n",
         retrieval_question="Based on the content of the book, the best thing to do in San Francisco is: ",
         final_context_length_buffer=200,

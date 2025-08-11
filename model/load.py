@@ -37,10 +37,20 @@ def get_model_id(name: str):
 
     else:
         return name  # Warning: some models might not be compatible and cause errors
-
+import os
+def get_model_path(model_name: str):
+    hub_dir = os.environ["HF_MODELS_CACHE"]
+    if model_name == "llama3.1-8b":
+        return os.path.join(hub_dir, "Llama-3.1-8B-Instruct")
+    elif "qwen3" in model_name.lower():
+        return os.path.join(hub_dir, model_name)
+    else:
+        return os.path.join(hub_dir, model_name)
+    pass
 
 def load_model(model_name: str, **kwargs):
-    model_id = get_model_id(model_name)
+    #model_id = get_model_id(model_name)
+    model_id = get_model_path(model_name)
     if not ("w8a8kv4" in model_name):
         from model.monkeypatch import replace_attn
         replace_attn(model_id)

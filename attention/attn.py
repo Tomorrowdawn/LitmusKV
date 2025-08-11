@@ -11,7 +11,7 @@ from transformers.modeling_flash_attention_utils import _flash_attention_forward
 from transformers.processing_utils import Unpack
 
 from flash_attn import flash_attn_varlen_func
-from utils.func import TimeStamp
+# from utils.func import TimeStamp  # Unused import
 
 logger = logging.get_logger(__name__)
 
@@ -51,7 +51,17 @@ def llama_qwen_attn_forward(
 
     #### Updated #############################################################
     if getattr(past_key_value, "get_score", None):  # calculate KV importance
-        past_key_value._get_score(query_states, key_states, self.layer_idx)
+        past_key_value._get_score(
+            query_states=query_states,
+            key_states=key_states, 
+            layer_idx=self.layer_idx,
+            hidden_states=hidden_states,
+            position_embeddings=position_embeddings,
+            attention_mask=attention_mask,
+            past_key_value=past_key_value,
+            cache_position=cache_position,
+            **kwargs
+        )
 
     if getattr(past_key_value, "pruned", None):  # attention with pruned cache
         query_states, key_states, value_states, info = past_key_value.prepare(
@@ -150,7 +160,17 @@ def gemma3_attn_forward(
 
     #### Updated #############################################################
     if getattr(past_key_value, "get_score", None):
-        past_key_value._get_score(query_states, key_states, self.layer_idx)
+        past_key_value._get_score(
+            query_states=query_states,
+            key_states=key_states,
+            layer_idx=self.layer_idx,
+            hidden_states=hidden_states,
+            position_embeddings=position_embeddings,
+            attention_mask=attention_mask,
+            past_key_value=past_key_value,
+            cache_position=cache_position,
+            **kwargs
+        )
 
     if getattr(past_key_value, "pruned",
                None) and self.layer_idx in past_key_value.layer_id_to_static_id:

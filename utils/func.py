@@ -19,6 +19,12 @@ def set_gen_length(dataname, model=None):
     print(f"set generation length: {max_len}")
     return max_len
 
+def check_result(args, dataname, idx):
+    folder_tag = f"_{args.tag}" if args.tag else ""
+    path = f"./results/{dataname}/{idx}_{args.model}{folder_tag}"
+    if os.path.exists(path):
+        return True
+    return False
 
 def save_result(args, dataname, outputs, idx):
     folder_tag = f"_{args.tag}" if args.tag else ""

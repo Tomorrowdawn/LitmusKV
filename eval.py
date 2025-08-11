@@ -13,12 +13,12 @@ if __name__ == "__main__":
     from args import args
     from data import load_dataset_all, DataWrapper
     from model import ModelKVzip
-    from utils import Evaluator, TimeStamp, set_gen_length, save_result
+    from utils import Evaluator, TimeStamp, set_gen_length, save_result, check_result
 
     args.kv_type = "retain"  # RetainCache enables efficient evaluation across multiple compression ratios with a single prefilling.
     model = ModelKVzip(args.model, kv_type=args.kv_type)
 
-    dataset = load_dataset_all(args.data, model.tokenizer)  # list of data
+    dataset = load_dataset_all(args.data, model.tokenizer, args.num)  # list of data
     dataset = DataWrapper(args.data, dataset, model)
     set_gen_length(args.data, model)
 
@@ -27,6 +27,9 @@ if __name__ == "__main__":
     print("=" * 80, f"\nStart evaluation with {args.idx}~{max_idx} samples")
 
     for data_idx in range(args.idx, max_idx):
+        if check_result(args, args.data, data_idx):
+            print(f"Skip {args.data}-{data_idx} because it already exists")
+            continue
         kv = dataset.prefill_context(data_idx, load_score=args.level == "head")
         inputs, info = dataset.generate_answer(data_idx, kv)
         eval = Evaluator(model, inputs, info)

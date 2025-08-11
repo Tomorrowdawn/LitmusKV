@@ -60,8 +60,9 @@ def load_head_score(model_name, ctx_len):
 
 class ModelKVzip():
 
-    def __init__(self, model_name: str, kv_type: str = "evict"):
+    def __init__(self, model_name: str, kv_type: str = "evict", do_chunk: bool = True):
         self.model, self.tokenizer = load_model(model_name)
+        self.do_chunk = do_chunk
 
         self.name = self.model.name
         self.dtype = self.model.dtype
@@ -203,6 +204,8 @@ class ModelKVzip():
         """ Prepare chunked inputs for KV importance scoring with context reconstruction
             return: List[torch.Tensor]
         """
+        if not self.do_chunk:
+            chunk_size = ctx_ids.shape[1]
         chunked_inputs = chunk_fn(ctx_ids, chunk_size)
 
         input_ids = []
@@ -304,3 +307,12 @@ class ModelKVzip():
         if device == "cpu":
             return output.cpu()
         return output
+
+
+class SparseModel(ModelKVzip):
+    def _init_kv(self, kv=None, evict_range=(0, 0)):
+        rotary_emb = self.model.model.rotary_emb
+        kv = super()._init_kv(kv, evict_range)
+        if getattr(kv, "policy", None) is not None:
+            kv.policy.rotary_emb = rotary_emb #type:ignore
+        return kv

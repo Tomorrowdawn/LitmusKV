@@ -1,3 +1,3 @@
-i install:
+install:
 	cd csrc && make
-	pip install -e .
+	uv pip install -e .
